@@ -12,7 +12,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: cargo check -p spacepackets --release
+      - uses: taiki-e/install-action@just
+      - run: just check
 
   test:
     name: Run Tests
@@ -21,10 +22,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - name: Install nextest
-        uses: taiki-e/install-action@nextest
-      - run: cargo nextest run -p spacepackets --all-features
-      - run: cargo test -p spacepackets --doc
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: nextest, just
+      - run: just test
 
   msrv:
     name: Check MSRV
@@ -62,7 +63,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
-      - run: cargo fmt --all -- --check
+      - uses: taiki-e/install-action@just
+      - run: just check-fmt
 
   docs:
     name: Check Documentation Build
@@ -71,7 +73,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@nightly
       - uses: Swatinem/rust-cache@v2
-      - run: RUSTDOCFLAGS="--cfg docsrs --generate-link-to-definition -Z unstable-options" cargo +nightly doc -p spacepackets --all-features --no-deps
+      - uses: taiki-e/install-action@just
+      - run: just docs
 
   clippy:
     name: Clippy
@@ -82,7 +85,5 @@ jobs:
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: .
       - uses: taiki-e/install-action@just
       - run: just clippy
